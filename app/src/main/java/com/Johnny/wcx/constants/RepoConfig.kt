@@ -13,7 +13,7 @@ package com.Johnny.wcx.constants
  */
 object RepoConfig {
     /** GitHub 仓库 slug：`owner/repo`。上传前必须替换为真实值。 */
-    const val OWNER_REPO = "YOUR_GITHUB_USER/wcx-fixed"
+    const val OWNER_REPO = "newonethings/wcx-fixed"
 
     /** 仓库主页。 */
     const val REPO_URL = "https://github.com/$OWNER_REPO"
