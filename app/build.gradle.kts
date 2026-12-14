@@ -45,9 +45,12 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         // 版本号单一数据源：CI（.github/workflows/ci.yml）直接读取此处，
-        // 发版时只需在此递增 versionCode / versionName
-        versionCode = 350
-        versionName = "v350"
+        // 发版时只需在此递增 versionCode / versionName。
+        // 本修复版基于上游 v350：versionName=350.1；versionCode 采用
+        // major*10000 + minor*100 + patch 编码（350.1 -> 3500100），
+        // 与 AppUpdater.extractVersionCode 的解析规则保持一致。
+        versionCode = 3500100
+        versionName = "350.1"
 
         buildConfigField("String", "COMMIT_HASH", "\"${gitHash}\"")
         buildConfigField("String", "TAG", "\"WCX\"")

@@ -98,6 +98,7 @@ import com.Johnny.wcx.aboutlibraries.AboutLibrariesProvider
 import com.Johnny.wcx.activity.TransparentActivity
 import com.Johnny.wcx.constants.PackageNames
 import com.Johnny.wcx.constants.Preferences
+import com.Johnny.wcx.constants.RepoConfig
 import com.Johnny.wcx.features.api.core.WeApi
 import com.Johnny.wcx.features.items.debug.ResetDexCache
 import com.Johnny.wcx.preferences.WePrefs
@@ -1056,7 +1057,7 @@ private fun UpdateAvailableDialog(
                             context.startActivity(
                                 Intent(
                                     Intent.ACTION_VIEW,
-                                    "https://github.com/Johnny520/wcx/releases".toUri()
+                                    RepoConfig.RELEASES_URL.toUri()
                                 )
                             )
                         }

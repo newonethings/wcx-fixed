@@ -11,6 +11,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.Johnny.wcx.BuildConfig
 import com.Johnny.wcx.constants.PackageNames
+import com.Johnny.wcx.constants.RepoConfig
 import com.Johnny.wcx.utils.android.getSystemService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -58,12 +59,11 @@ sealed interface UpdateResult {
 }
 
 // ─── GitHub Release API ────────────────────────────────────────────────────
+// 更新通道统一指向本修复版仓库，地址集中在 RepoConfig（上传前替换 OWNER_REPO）。
 
-private const val GITHUB_API_LATEST =
-    "https://api.github.com/repos/Johnny520/wcx/releases/latest"
-private const val GITHUB_API_RELEASES =
-    "https://api.github.com/repos/Johnny520/wcx/releases?per_page=20"
-private const val RELEASES_PAGE = "https://github.com/Johnny520/wcx/releases"
+private val GITHUB_API_LATEST: String get() = RepoConfig.API_LATEST
+private val GITHUB_API_RELEASES: String get() = RepoConfig.API_RELEASES
+private val RELEASES_PAGE: String get() = RepoConfig.RELEASES_URL
 
 // APKs are published per entry-point flavor: app-<flavor>-<abi>-release.apk.
 // Stay on the same flavor the installed build was compiled for.
@@ -237,7 +237,18 @@ object AppUpdater {
 
     private fun extractVersionCode(tagName: String): Int {
         val vPrefix = tagName.removePrefix("v")
+        // 纯整数 tag（如 v350）保持原行为。
         vPrefix.toIntOrNull()?.let { return it }
+        // 语义化版本 tag（如 v350.1 / 350.1.0）：编码为 major*10000 + minor*100 + patch，
+        // 与 app/build.gradle.kts 中 versionCode 的编码规则保持一致，保证同版本不提示更新、
+        // 350.2 等更高版本可被识别为更新。
+        val semver = Regex("""^(\d+)(?:\.(\d+))?(?:\.(\d+))?.*$""").find(vPrefix)
+        if (semver != null) {
+            val major = semver.groupValues[1].toInt()
+            val minor = semver.groupValues[2].toIntOrNull() ?: 0
+            val patch = semver.groupValues[3].toIntOrNull() ?: 0
+            return major * 10000 + minor * 100 + patch
+        }
         val ciMatch = Regex("""CI-?(\d+)?""", RegexOption.IGNORE_CASE).find(tagName)
         ciMatch?.groupValues?.getOrNull(1)?.toIntOrNull()?.let { return it }
         val hashMatch = Regex("""[0-9a-f]{7}""", RegexOption.IGNORE_CASE).find(tagName)
