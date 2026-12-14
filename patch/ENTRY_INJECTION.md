@@ -48,9 +48,11 @@ java -cp "<smali jar 及依赖>" com.android.tools.smali.smali.Main \
 
 1. **只插入一次**：`RewardAdFix.install()` 内部用 `AtomicBoolean INSTALLED` 去重，重复调用安全，
    但仍建议只在 `onEnable()` 插入一次，避免无谓开销。
-2. **签名一致性**：本系列补丁使用 `build/wcx-fixed.jks`（alias `wcxfix`，store/key 密码 `wcx123456`，
-   证书 SHA-256 `f9ff898ca808c07f4aa72a9c3e04256c0d1ebee7d3a8ebff05b55e9f3eb6d64e`）。
-   更换签名会导致无法覆盖安装，需先卸载旧版（WCX 配置会丢失）。
+2. **签名一致性**：补丁包需使用与已安装版本相同的 keystore 签名才能 `adb install -r` 覆盖安装。
+   本系列历史构建使用自签名 keystore（alias `wcxfix`，证书 SHA-256
+   `f9ff898ca808c07f4aa72a9c3e04256c0d1ebee7d3a8ebff05b55e9f3eb6d64e`）；
+   keystore 文件与口令属于私有构建凭据，**不要提交到公开仓库**，请通过环境变量 `KEYSTORE/KEY_ALIAS/KEY_PASS`
+   传入（见 `build_patch.sh`）。更换签名会导致无法覆盖安装，需先卸载旧版（WCX 配置会丢失）。
 3. **多 dex**：原始 v350 含 `classes.dex` ~ `classes4.dex`；补丁助手放入新增的 `classes5.dex`，
    不要覆盖原有 dex。
 4. **入口也可走原生集成**：若从 Gradle 源码完整构建，可改为在 `LxpHookImpl` 模块入口调用

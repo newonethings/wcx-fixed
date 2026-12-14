@@ -37,3 +37,10 @@ local.properties
 /app/src/main/java/com/Johnny/wcx/features/items/debug/LoadWeChatXDex.kt
 /app/src/main/java/com/Johnny/wcx/features/items/debug/MTH7851.kt
 dist/
+
+# 补丁构建产物与签名凭据（私有，禁止提交）
+*.jks
+*.keystore
+*.apk
+*.aab
+/patch/build/

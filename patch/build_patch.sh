@@ -17,23 +17,28 @@
 # =============================================================================
 set -euo pipefail
 
-# ---- 路径配置（按实际环境修改或用环境变量覆盖）-----------------------------
+# ---- 路径配置（全部通过环境变量传入，不在仓库硬编码本机绝对路径与签名口令）----
+# 示例：
+#   export JDK_HOME=/path/to/jdk-21 ANDROID_JAR=/path/to/android.jar \
+#          BUILD_TOOLS=/path/to/build-tools/37.0.0 XPOSED_JAR=/path/to/xposed-api-82.jar \
+#          KEYSTORE=/path/to/keystore.jks KEY_ALIAS=wcxfix KEY_PASS=****** \
+#          BASE_APK=/path/to/base-patched.apk OUT_APK=/path/to/out.apk
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SRC_DIR="$SCRIPT_DIR/src"
 
-JDK_HOME="${JDK_HOME:-/home/user/Doubao/chats/38448729461628674/mi_apk/jdk-21.0.5+11}"
-ANDROID_JAR="${ANDROID_JAR:-/home/user/Doubao/chats/38448729461628674/mi_apk/android-sdk/platforms/android-37.0/android.jar}"
-BUILD_TOOLS="${BUILD_TOOLS:-/home/user/Doubao/chats/38448729461628674/mi_apk/android-sdk/build-tools/37.0.0}"
-XPOSED_JAR="${XPOSED_JAR:-/home/user/Doubao/chats/38460248569142018/wcx-work/tools/xposed-api-82.jar}"
-KEYSTORE="${KEYSTORE:-/home/user/Doubao/chats/38460248569142018/wcx-work/build/wcx-fixed.jks}"
-KEY_ALIAS="${KEY_ALIAS:-wcxfix}"
-KEY_PASS="${KEY_PASS:-wcx123456}"
+JDK_HOME="${JDK_HOME:-}"
+ANDROID_JAR="${ANDROID_JAR:-}"
+BUILD_TOOLS="${BUILD_TOOLS:-}"
+XPOSED_JAR="${XPOSED_JAR:-}"
+KEYSTORE="${KEYSTORE:-}"
+KEY_ALIAS="${KEY_ALIAS:-}"
+KEY_PASS="${KEY_PASS:-}"
 
 # 已注入入口的基线补丁包（v14/v18/v21 均可；脚本只替换其中 classes5.dex）
-BASE_APK="${BASE_APK:-/home/user/Doubao/chats/38460248569142018/wcx-work/build18/WCX_v350_callmedia_unlock_v18.apk}"
-OUT_APK="${OUT_APK:-/home/user/Doubao/chats/38460248569142018/wcx-work/build_patch/WCX_v350_patch_350.1.apk}"
-WORK_DIR="${WORK_DIR:-/home/user/Doubao/chats/38460248569142018/wcx-work/build_patch}"
+BASE_APK="${BASE_APK:-}"
+OUT_APK="${OUT_APK:-$REPO_ROOT/build/WCX_v350_patch_350.1.apk}"
+WORK_DIR="${WORK_DIR:-$REPO_ROOT/build/patch-work}"
 
 JAVAC="$JDK_HOME/bin/javac"
 D8="$BUILD_TOOLS/d8"
@@ -41,10 +46,15 @@ ZIPALIGN="$BUILD_TOOLS/zipalign"
 APKSIGNER="$BUILD_TOOLS/apksigner"
 
 # ---- 前置检查 ---------------------------------------------------------------
+for v in JDK_HOME ANDROID_JAR BUILD_TOOLS XPOSED_JAR KEYSTORE KEY_ALIAS KEY_PASS BASE_APK; do
+  if [[ -z "${!v:-}" ]]; then
+    echo "[ERROR] 未设置必填环境变量 $v（见脚本顶部示例）。" >&2
+    exit 1
+  fi
+done
 for f in "$JAVAC" "$ANDROID_JAR" "$D8" "$ZIPALIGN" "$APKSIGNER" "$XPOSED_JAR" "$KEYSTORE" "$BASE_APK"; do
   if [[ ! -e "$f" ]]; then
     echo "[ERROR] 缺少依赖文件: $f" >&2
-    echo "        请用环境变量覆盖路径，或编辑本脚本顶部默认值。" >&2
     exit 1
   fi
 done
